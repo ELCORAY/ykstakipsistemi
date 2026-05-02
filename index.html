@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AYT Çalışma Takibi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #080a14;
+      --surf:      #0d1022;
+      --card:      #121627;
+      --card2:     #171c30;
+      --bdr:       #1c2138;
+      --bdr2:      #222840;
+      --text:      #dce3f5;
+      --text2:     #7683a8;
+      --text3:     #3b4468;
+
+      --mat:       #60a5fa;
+      --mat-bg:    rgba(96,165,250,.11);
+      --mat-glow:  rgba(96,165,250,.07);
+      --fiz:       #f87171;
+      --fiz-bg:    rgba(248,113,113,.11);
+      --fiz-glow:  rgba(248,113,113,.07);
+      --kim:       #4ade80;
+      --kim-bg:    rgba(74,222,128,.11);
+      --kim-glow:  rgba(74,222,128,.07);
+      --bio:       #fb923c;
+      --bio-bg:    rgba(251,146,60,.11);
+      --bio-glow:  rgba(251,146,60,.07);
+
+      --acc:       #818cf8;
+      --acc-bg:    rgba(129,140,248,.12);
+      --success:   #4ade80;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,.025) 1px, transparent 0);
+      background-size: 28px 28px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* ── LAYOUT ────────────────────────────────────────── */
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      position: relative; z-index: 1;
+    }
+
+    /* ── HEADER ────────────────────────────────────────── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding: 18px 22px;
+      background: var(--surf);
+      border: 1px solid var(--bdr);
+      border-radius: 18px;
+      flex-wrap: wrap;
+    }
+    .header-left { display: flex; align-items: center; gap: 14px; }
+    .logo {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 800; color: white;
+      flex-shrink: 0;
+      box-shadow: 0 0 20px rgba(99,102,241,.3);
+    }
+    .app-title {
+      font-size: 1.375rem; font-weight: 800; letter-spacing: -.5px;
+      background: linear-gradient(135deg, #dce3f5, #a5b4fc);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .app-sub { font-size: .72rem; color: var(--text2); margin-top: 1px; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .date-tag {
+      font-size: .78rem; color: var(--text2);
+      padding: 6px 11px;
+      background: var(--card); border: 1px solid var(--bdr);
+      border-radius: 8px;
+    }
+    .reset-btn {
+      font-size: .78rem; font-family: inherit;
+      color: var(--text3); background: transparent;
+      border: 1px solid var(--bdr); border-radius: 8px;
+      padding: 6px 11px; cursor: pointer;
+      transition: color .2s, border-color .2s;
+    }
+    .reset-btn:hover { color: #f87171; border-color: #f87171; }
+
+    /* ── STATS BAR ─────────────────────────────────────── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--surf);
+      border: 1px solid var(--bdr);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 1.6rem; font-weight: 800;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: -1px; color: var(--text);
+      line-height: 1; margin-bottom: 4px;
+    }
+    .stat-val.accent { color: var(--acc); }
+    .stat-lbl { font-size: .72rem; color: var(--text2); font-weight: 500; }
+
+    /* ── OVERALL BAR ───────────────────────────────────── */
+    .overall-bar-wrap {
+      background: var(--surf);
+      border: 1px solid var(--bdr);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 28px;
+    }
+    .bar-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 9px;
+    }
+    .bar-label { font-size: .8rem; color: var(--text2); font-weight: 600; }
+    .bar-pct { font-size: .8rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: var(--acc); }
+    .bar-track {
+      height: 7px; background: var(--card);
+      border-radius: 100px; overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%; border-radius: 100px;
+      background: linear-gradient(90deg, #6366f1, #818cf8);
+      transition: width .8s cubic-bezier(.4,0,.2,1);
+    }
+    .bar-sub {
+      font-size: .72rem; color: var(--text3); margin-top: 7px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ── SECTION ───────────────────────────────────────── */
+    .section { margin-bottom: 30px; }
+    .section-head {
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: .9375rem; font-weight: 700; color: var(--text);
+    }
+
+    /* ── SUBJECT CARDS GRID ────────────────────────────── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 580px) {
+      .cards-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(3,1fr); gap: 7px; }
+      .stat-val { font-size: 1.3rem; }
+    }
+
+    .subject-card {
+      background: var(--surf);
+      border: 1px solid var(--bdr);
+      border-radius: 16px;
+      padding: 15px;
+      transition: border-color .2s;
+    }
+    .subject-card:hover { border-color: var(--bdr2); }
+
+    .card-head {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .subject-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 8px;
+      font-size: .72rem; font-weight: 700; letter-spacing: .4px;
+    }
+    .card-meta {
+      font-size: .72rem; color: var(--text3);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .done-msg {
+      display: flex; align-items: center; gap: 6px;
+      color: var(--success); font-size: .8125rem; font-weight: 500;
+      padding: 6px 0 2px;
+    }
+
+    /* ── TOPIC ITEMS ───────────────────────────────────── */
+    .topic-block { margin-bottom: 10px; }
+    .topic-block:last-child { margin-bottom: 0; }
+    .topic-divider { height: 1px; background: var(--bdr); margin: 9px 0; }
+
+    .topic-name {
+      font-size: .78rem; font-weight: 600;
+      color: var(--text); margin-bottom: 5px;
+      line-height: 1.35;
+    }
+    .tasks-col { display: flex; flex-direction: column; gap: 3px; }
+
+    .task-row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 8px; border-radius: 7px;
+      cursor: pointer; user-select: none;
+      transition: background .15s;
+    }
+    .task-row:hover:not(.is-locked) { background: var(--card2); }
+    .task-row.is-done { opacity: .45; }
+    .task-row.is-locked { cursor: not-allowed; opacity: .3; }
+
+    /* Custom circular checkbox */
+    .cb {
+      width: 19px; height: 19px;
+      border-radius: 50%;
+      border: 2px solid var(--bdr2);
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .18s;
+      background: var(--card);
+    }
+    .task-row:not(.is-locked):hover .cb { border-color: var(--s-color, var(--acc)); }
+    .cb.cb-on {
+      background: var(--s-color, var(--acc));
+      border-color: var(--s-color, var(--acc));
+    }
+    .cb svg { width: 10px; height: 10px; color: white; }
+
+    .cb-lock {
+      width: 19px; height: 19px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text3);
+    }
+    .cb-lock svg { width: 12px; height: 12px; }
+
+    .task-ico { font-size: 12px; opacity: .55; flex-shrink: 0; }
+    .task-lbl {
+      font-size: .78rem; color: var(--text2);
+      flex: 1;
+    }
+    .task-row.is-done .task-lbl {
+      text-decoration: line-through;
+      color: var(--text3);
+    }
+
+    /* ── PROGRESS SECTION ──────────────────────────────── */
+    .prog-card {
+      background: var(--surf);
+      border: 1px solid var(--bdr);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+    .prog-row {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 14px;
+    }
+    .prog-row:last-child { margin-bottom: 0; }
+    .prog-subj {
+      display: flex; align-items: center; gap: 7px;
+      min-width: 110px;
+    }
+    .prog-emoji { font-size: 15px; }
+    .prog-name { font-size: .8125rem; font-weight: 600; }
+    .prog-track {
+      flex: 1; height: 6px;
+      background: var(--card); border-radius: 100px; overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%; border-radius: 100px;
+      transition: width .8s cubic-bezier(.4,0,.2,1);
+    }
+    .prog-right {
+      display: flex; align-items: center; gap: 5px;
+      min-width: 90px; justify-content: flex-end;
+    }
+    .prog-pct {
+      font-size: .78rem; font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text2);
+    }
+    .prog-ct {
+      font-size: .7rem; color: var(--text3);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ── MOTIVATION BANNER ─────────────────────────────── */
+    .motivation {
+      background: var(--acc-bg);
+      border: 1px solid rgba(129,140,248,.18);
+      border-radius: 12px;
+      padding: 11px 15px;
+      margin-bottom: 22px;
+      font-size: .8125rem; color: #a5b4fc;
+      display: flex; align-items: center; gap: 9px;
+    }
+
+    /* ── ALL DONE ──────────────────────────────────────── */
+    .all-done {
+      text-align: center; padding: 40px 20px;
+      background: var(--surf);
+      border: 1px solid var(--bdr);
+      border-radius: 20px;
+    }
+    .all-done-icon { font-size: 3rem; margin-bottom: 12px; }
+    .all-done-title { font-size: 1.25rem; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+    .all-done-sub { font-size: .875rem; color: var(--text2); }
+
+    /* ── FOOTER ────────────────────────────────────────── */
+    .footer {
+      text-align: center; padding: 20px 0 4px;
+      font-size: .75rem; color: var(--text3);
+    }
+
+    /* ── MODAL ─────────────────────────────────────────── */
+    .modal-ov {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.72);
+      display: none; align-items: center; justify-content: center;
+      z-index: 200; backdrop-filter: blur(6px);
+    }
+    .modal-ov.open { display: flex; }
+    .modal-box {
+      background: var(--surf);
+      border: 1px solid var(--bdr2);
+      border-radius: 20px; padding: 26px 24px;
+      width: 340px; max-width: 90%;
+    }
+    .modal-ttl { font-size: 1.0625rem; font-weight: 700; color: var(--text); margin-bottom: 9px; }
+    .modal-desc { font-size: .8375rem; color: var(--text2); margin-bottom: 22px; line-height: 1.6; }
+    .modal-btns { display: flex; gap: 9px; justify-content: flex-end; }
+    .btn {
+      padding: 8px 17px; border-radius: 10px;
+      font-size: .8375rem; font-family: inherit; font-weight: 600;
+      cursor: pointer; border: none; transition: all .18s;
+    }
+    .btn-ghost {
+      background: var(--card); color: var(--text2);
+      border: 1px solid var(--bdr2);
+    }
+    .btn-ghost:hover { color: var(--text); }
+    .btn-danger { background: #f87171; color: white; }
+    .btn-danger:hover { background: #f85e5e; }
+
+    /* ── ANIMATIONS ────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(10px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    .fade-up { animation: fadeUp .3s ease both; }
+    @keyframes checkBounce {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.3); }
+      70% { transform: scale(.88); }
+      100% { transform: scale(1); }
+    }
+    .cb.pop { animation: checkBounce .25s ease; }
+  </style>
+</head>
+<body>
+
+<!-- Modal (stays outside #app so it persists through renders) -->
+<div class="modal-ov" id="reset-modal">
+  <div class="modal-box">
+    <div class="modal-ttl">⚠️ İlerlemeyi Sıfırla?</div>
+    <div class="modal-desc">Tüm tamamlanan görevler kalıcı olarak silinecek. Bu işlem geri alınamaz.</div>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" id="cancel-reset">İptal</button>
+      <button class="btn btn-danger" id="confirm-reset">Evet, Sıfırla</button>
+    </div>
+  </div>
+</div>
+
+<div id="app"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════
+
+const SUBJECTS = {
+  Matematik: {
+    color: '#60a5fa', bg: 'var(--mat-bg)', emoji: '📐',
+    topics: [
+      'Trigonometri 1','Trigonometri 2','Trigonometri 3','Trigonometri 4','Trigonometri 5',
+      'Trigonometri 6','Trigonometri 7','Trigonometri 8','Trigonometri 9','Trigonometri 10',
+      'Trigonometri 11','Trigonometri 12','Trigonometri 13','Trigonometri 14','Trigonometri 15',
+      'Trigonometri 16','Trigonometri 17','Trigonometri 18','Trigonometri 19','Trigonometri 20',
+      'Trigonometri 21','Trigonometri 22','Trigonometri 23','Trigonometri 24','Trigonometri BB Testi',
+      'Polinomlar 1','Polinomlar 2','Polinomlar 3','Polinomlar 4','Polinomlar 5',
+      'Polinomlar 6','Polinomlar 7','Polinomlar 8','Polinomlar BB Testi',
+      'Fonksiyonlar 1','Fonksiyonlar 2','Fonksiyonlar 3','Fonksiyonlar 4','Fonksiyonlar 5',
+      'Fonksiyonlar 6','Fonksiyonlar 7','Fonksiyonlar 8','Fonksiyonlar 9','Fonksiyonlar 10',
+      'Fonksiyonlar BB Testi',
+      '2. Dereceden Denklemler 1','2. Dereceden Denklemler 2','2. Dereceden Denklemler 3',
+      '2. Dereceden Denklemler 4','2. Dereceden Denklemler 5','2. Dereceden Denklemler 6',
+      '2. Dereceden Denklemler 7','2. Dereceden Denklemler 8','2. Dereceden Denklemler BB Testi',
+      'Parabol 1','Parabol 2','Parabol 3','Parabol 4','Parabol 5',
+      'Parabol 6','Parabol 7','Parabol 8','Parabol 9','Parabol BB Testi',
+      'Eşitsizlikler 1','Eşitsizlikler 2','Eşitsizlikler 3','Eşitsizlikler 4','Eşitsizlikler 5',
+      'Eşitsizlikler 6','Eşitsizlikler 7','Eşitsizlikler 8','Eşitsizlikler 9','Eşitsizlikler BB Testi',
+      'Logaritma 1','Logaritma 2','Logaritma 3','Logaritma 4','Logaritma 5',
+      'Logaritma 6','Logaritma 7','Logaritma 8','Logaritma 9','Logaritma 10','Logaritma 11','Logaritma BB Testi',
+      'Diziler 1','Diziler 2','Diziler 3','Diziler 4','Diziler 5',
+      'Diziler 6','Diziler 7','Diziler 8','Diziler BB Testi',
+      'Limit ve Süreklilik 1','Limit ve Süreklilik 2','Limit ve Süreklilik 3','Limit ve Süreklilik 4',
+      'Limit ve Süreklilik 5','Limit ve Süreklilik 6','Limit ve Süreklilik 7','Limit ve Süreklilik 8',
+      'Limit ve Süreklilik 9','Limit ve Süreklilik 10','Limit ve Süreklilik 11','Limit ve Süreklilik 12',
+      'Limit ve Süreklilik 13','Limit ve Süreklilik 14','Limit BB Testi',
+      'Türev 1','Türev 2','Türev 3','Türev 4','Türev 5','Türev 6','Türev 7',
+      'Türev 8','Türev 9','Türev 10','Türev 11','Türev 12','Türev 13','Türev 14','Türev 15',
+      'Türev 16','Türev 17','Türev 18','Türev 19','Türev 20','Türev 21','Türev 22','Türev 23',
+      'Türev 24','Türev 25','Türev 26','Türev BB Testi',
+      'İntegral 1','İntegral 2','İntegral 3','İntegral 4','İntegral 5','İntegral 6',
+      'İntegral 7','İntegral 8','İntegral 9','İntegral 10','İntegral 11','İntegral 12',
+      'İntegral 13','İntegral 14','İntegral 15','İntegral 16','İntegral 17','İntegral 18',
+      'İntegral 19','İntegral 20','İntegral 21','İntegral BB Testi',
+      'Karmaşık Sayılar 1','Karmaşık Sayılar 2','Karmaşık Sayılar 3',
+      'Karmaşık Sayılar 4','Karmaşık Sayılar 5','Karmaşık Sayılar BB Testi'
+    ]
+  },
+  Fizik: {
+    color: '#f87171', bg: 'var(--fiz-bg)', emoji: '⚡',
+    topics: [
+      'Vektörler - Konu Anlatımı 1','Vektörler - Konu Anlatımı 2','Vektörler - Soru Çözümü 2',
+      'Bağıl Hareket - Konu Anlatımı 1','Bağıl Hareket - Konu Anlatımı 2',
+      'Nehir Problemleri - 1','Nehir Problemleri - 2 (Soru Çözümü)',
+      "Newton'un Hareket Yasaları - 1","Newton'un Hareket Yasaları - 2",
+      "Newton'un Hareket Yasaları - 3","Newton'un Hareket Yasaları - 4 (Sürtünme Kuvveti)",
+      "Newton'un Hareket Yasaları - 5 (Eğik Düzlem)",
+      'Dinamik Soru Çözümü - 1','Dinamik Soru Çözümü - 2','Dinamik İleri Seviye Soru Çözümü',
+      'Atışlar - Serbest Düşme 1','Atışlar - Serbest Düşme 2',
+      'Aşağıdan Yukarıya Düşey Atış','Yukarıdan Aşağıya Düşey Atış',
+      'Yatay Atış Hareketi - 1','Yatay Atış Hareketi - 2',
+      'Eğik Atış Hareketi - 1','Eğik Atış Hareketi - 2','Atışlar Genel Soru Çözümü',
+      'İş, Güç, Enerji - Temel Kavramlar','Kinetik ve Potansiyel Enerji',
+      'Esneklik Potansiyel Enerjisi (Yaylar)',
+      'Mekanik Enerjinin Korunumu - 1','Mekanik Enerjinin Korunumu - 2',
+      'Sürtünmeli Sistemlerde Enerji','Enerji Soru Çözümü - 1','Enerji Soru Çözümü - 2',
+      'İtme ve Çizgisel Momentum Giriş','İtme ve Momentum İlişkisi',
+      'Çizgisel Momentumun Korunumu - 1','Çizgisel Momentumun Korunumu - 2',
+      'Patlamalar ve Momentum','Momentum Soru Çözümü - 1','Momentum Soru Çözümü - 2',
+      'Esnek Çarpışmalar - 1 (Merkezi)','Esnek Çarpışmalar - 2 (Merkezi Olmayan)',
+      'Esnek Olmayan Çarpışmalar','Çarpışmalar Soru Çözümü - 1','Çarpışmalar Soru Çözümü - 2',
+      'Tork (Moment) - 1','Tork (Moment) - 2','Paralel Kuvvetlerin Bileşkesi',
+      'Tork Soru Çözümü - 1','Tork Soru Çözümü - 2',
+      'Denge Şartları (Kesişen Kuvvetler) - 1','Lami Teoremi','Denge Soru Çözümü',
+      'Kütle ve Ağırlık Merkezi - 1','Kütle ve Ağırlık Merkezi - 2',
+      'Parça Çıkarma/Ekleme Problemleri','Kütle Merkezi Soru Çözümü',
+      'Basit Makineler - Kaldıraçlar ve Makaralar','Palangalar','Eğik Düzlem ve Çıkrık',
+      'Vida ve Dişli Çarklar','Basit Makineler Genel Soru Çözümü',
+      'Elektriksel Kuvvet (Coulomb Yasası) - 1','Elektriksel Kuvvet - 2','Elektriksel Kuvvet Soru Çözümü',
+      'Elektrik Alan - 1','Elektrik Alan Çizgileri','Elektrik Alan Soru Çözümü',
+      'Elektriksel Potansiyel Enerji - 1','Elektriksel Potansiyel Enerji - 2',
+      'Elektriksel Potansiyel - 1','Elektriksel Potansiyel - 2 (Küre)',
+      'Potansiyel Fark','Elektriksel İş - 1','Elektriksel İş Soru Çözümü',
+      'Düzgün Elektrik Alan ve Paralel Levhalar - 1','Yüklü Parçacıkların Hareketi (Sapma)',
+      'Paralel Levhalar Soru Çözümü','Sığa (Kapasite) Kavramı',
+      'Sığaçlar (Kondansatörler) - 1','Sığaçlar (Kondansatörler) - 2 (Enerji)',
+      'Ortak Potansiyel ve Soru Çözümleri',
+      'Manyetik Alan (Düz Tel) - 1','Manyetik Alan (Halka) - 2','Manyetik Alan (Bobin) - 3',
+      'Manyetik Kuvvet (Tele Etki Eden) - 1','İki Telin Birbirine Uyguladığı Kuvvet',
+      'Manyetik Kuvvet (Yüklü Parçacığa Etki Eden) - 1','Manyetik Kuvvet (Yüklü Parçacığa Etki Eden) - 2',
+      'Manyetik Kuvvet Soru Çözümü',
+      'Manyetik Akı','Faraday İndüksiyon Yasası','Lenz Yasası (İndüksiyon Akımı Yönü)',
+      "Hareketli Telde İndüksiyon Emk'sı","Dönen Telde İndüksiyon Emk'sı",
+      'Özindüksiyon Akımı - 1','Özindüksiyon Akımı - 2',
+      'İndüksiyon Karma Soru Çözümü - 1','İndüksiyon Karma Soru Çözümü - 2',
+      'İndüksiyon İleri Seviye Soru Çözümü',
+      'Alternatif Akım (Temel Kavramlar)','Empedans, Reaktans ve Dirençli Devreler',
+      'Rezonans Durumu ve Soru Çözümü',
+      'Transformatörler İdeal Yapı','Transformatörler Verim ve Soru Çözümü',
+      'Düzgün Çembersel Hareket Temel Kavramlar','Merkezcil Kuvvet ve Merkezcil İvme',
+      'Yatay Düzlemde Çembersel Hareket','Eğimli Viraj Problemleri','Silindir İçinde Hareket',
+      'Düşey Düzlemde Çembersel Hareket - 1','Düşey Düzlemde Çembersel Hareket - 2',
+      'Dönerek İlerleyen Cisimlerin Kinetik Enerjisi','Eylemsizlik Momenti','Açısal Momentum Giriş',
+      'Açısal Momentumun Korunumu','Açısal Momentum Soru Çözümü',
+      'Kütle Çekim Kuvveti','Çekim İvmesi ve Bağlanma Enerjisi','Kepler Kanunları',
+      'Basit Harmonik Hareket Temel Kavramlar','BHH Uzanım ve Genlik',
+      'BHH Hız, İvme ve Kuvvet Denklemleri','Yay Sarkacı (Periyot)','Yayların Bağlanması (Seri/Paralel)',
+      'Basit Sarkaç (İpli Sarkaç)','Sarkaçlarda Asansör/İvme Durumları',
+      'BHH Soru Çözümü - 1','BHH Soru Çözümü - 2','BHH Soru Çözümü - 3',
+      'Dalga Mekaniği Giriş','Su Dalgalarında Kırınım','Su Dalgalarında Girişim Deseni',
+      'Düğüm ve Katar Çizgileri - 1','Düğüm ve Katar Çizgileri - 2','Su Dalgaları Soru Çözümü',
+      'Işığın Çift Yarıkta Girişimi (Young Deneyi)','Saçak Genişliği (Çift Yarık)',
+      'Faz Farkı ve Desenin Kayması','Işıkta Girişim Soru Çözümü',
+      'Işığın Tek Yarıkta Kırınımı','Tek Yarık Saçak Genişliği',
+      'Girişim / Kırınım Karma Soru Çözümü','Elektromanyetik Dalgalar Özellikleri','Elektromanyetik Spektrum',
+      'Atom Modelleri (Dalton, Thomson, Rutherford)','Bohr Atom Modeli Varsayımları',
+      'Bohr Enerji, Yarıçap ve Hız Denklemleri','Atom Modelleri Soru Çözümü','Atomun Uyarılması',
+      'Işıma Serileri (Lyman, Balmer, Paschen)','Uyarılma Soru Çözümü',
+      'Büyük Patlama Teorisi (Big Bang)','Evrenin Oluşumu','Atom Altı Parçacıklara Giriş',
+      'Hadronlar, Baryonlar, Mezonlar','Kuark Modeli ve Leptonlar','Parçacık Fiziği Soru Çözümü',
+      'Radyoaktivite Kavramları (Kararlılık Kuşağı)','Alfa, Beta, Gama Işımaları',
+      'Radyoaktif Bozunma Tepkimeleri','Fizyon ve Füzyon (Radyoaktivite Soru Çözümü)',
+      'Özel Görelilik Teorisi ve Postülatlar','Zamanın Genişlemesi ve Uzunluk Büzülmesi',
+      'Göreli Enerji ve Momentum',
+      'Kara Cisim Işıması (Planck Hipotezi)','Kara Cisim Soru Çözümü',
+      'Fotoelektrik Olayına Giriş (Foton Enerjisi)','Fotoelektrik Denklemi (Einstein)',
+      'Kesme Potansiyeli ve Grafikler','Fotoelektrik Soru Çözümü - 1','Fotoelektrik Soru Çözümü - 2',
+      'Compton Saçılması','De Broglie Dalga Boyu (Madde Dalgaları)',
+      'Modern Fiziğin Teknolojideki Uygulamaları (Görüntüleme)',
+      'Yarı İletken Teknolojisi (Diyot, Transistör)','Süper İletkenler ve Kamp Kapanışı'
+    ]
+  },
+  Kimya: {
+    color: '#4ade80', bg: 'var(--kim-bg)', emoji: '🧪',
+    topics: [
+      'AYT Kimya - Atomun Kuantum Modeli 1','AYT Kimya - Atomun Kuantum Modeli 2',
+      'AYT Kimya - Periyodik Sistem ve Elektronların Orbitallere Dizilimi',
+      'AYT Kimya - İyonların Elektron Dağılımı - Küresel Simetri',
+      'AYT Kimya - Periyodik Sistemde Yer Bulma',
+      'AYT Kimya - Periyodik Özellikler 1','AYT Kimya - Periyodik Özellikler 2',
+      'AYT Kimya - Elementleri Tanıyalım ve Yükseltgenme Basamakları',
+      'AYT Kimya - Gazların Özellikleri','AYT Kimya - Gaz Yasaları',
+      'AYT Kimya - İdeal Gaz Yasası','AYT Kimya - Gazlarda Kinetik Teori',
+      'AYT Kimya - Gaz Karışımları 1','AYT Kimya - Gaz Karışımları 2',
+      'AYT Kimya - Gazların Su Üstünde Toplanması ve Gerçek Gazlar',
+      'AYT Kimya - Çözücü ve Çözünen Etkileşimleri',
+      'AYT Kimya - Derişim Birimleri','AYT Kimya - Molar Derişim (Molarite)',
+      'AYT Kimya - Çözeltinin Karıştırılması',
+      'AYT Kimya - Tepkime Çözeltilerin Karıştırılması',
+      'AYT Kimya - Koligatif Özellikler','AYT Kimya - Çözeltilerin Sınıflandırılması',
+      'AYT Kimya - Çözünürlük','AYT Kimya - Çözünürlüğe Etki Eden Faktörler',
+      'AYT Kimya - Kimyasal Tepkimelerde Enerji','AYT Kimya - Standart Oluşum Entalpisi',
+      'AYT Kimya - Bağ Enerjileri ve Hess Yasası','AYT Kimya - Tepkime Hızları',
+      'AYT Kimya - Tepkime Hızını Etkileyen Faktörler 1',
+      'AYT Kimya - Tepkime Hızını Etkileyen Faktörler 2',
+      'AYT Kimya - Kimyasal Tepkimede Hız','AYT Kimya - Kimyasal Denge',
+      'AYT Kimya - Denge Sabitleri',
+      'AYT Kimya - Kimyasal Dengeye Etki Eden Faktörler',
+      'AYT Kimya - Sulu Çözeltiler - Asitler ve Bazlar',
+      'AYT Kimya - Sulu Çözeltiler - Asit ve Baz Tanımları',
+      'AYT Kimya - Zayıf Asit ve Zayıf Baz Çözeltilerinde pH ve pOH',
+      'AYT Kimya - Nötralleşme Tepkimeleri',
+      'AYT Kimya - Asit Baz Titrasyonu ve Tampon Çözeltiler',
+      'AYT Kimya - Çözünürlük Dengesi',
+      'AYT Kimya - Aktiflik ve Redoks Tepkimeleri',
+      'AYT Kimya - Redoks Tepkimelerin Denkleştirilmesi','AYT Kimya - Aktiflik',
+      'AYT Kimya - Elektrotlar ve Elektrokimyasal Hücreler 1',
+      'AYT Kimya - Elektrotlar ve Elektrokimyasal Hücreler 2',
+      'AYT Kimya - Derişim Pilleri','AYT Kimya - Elektroliz',
+      'AYT Kimya - Karbon Kimyasına Giriş',
+      'AYT Kimya - Organik Bileşikler - Alkanlar',
+      'AYT Kimya - Alkenler (Olefinler)','AYT Kimya - Alkinler',
+      'AYT Kimya - Alkoller ve Eterler','AYT Kimya - Aldehit ve Ketonlar',
+      'AYT Kimya - Karboksilik Asitler ve Esterler'
+    ]
+  },
+  Biyoloji: {
+    color: '#fb923c', bg: 'var(--bio-bg)', emoji: '🧬',
+    topics: [
+      'Nöron Yapısı ve İmpuls İletimi','Beyin',
+      'Omurilik ve Çevresel Sinir Sistemi','Endokrin Sistem - Hormonlar',
+      'Hipofiz Bezi','Tiroit Paratiroit Bezi',
+      'Böbrek Üstü Bezi Pankreas','Eşeysel Bezler ve Diğer Hormonlar',
+      'Göz - Duyu Organları','Kulak - Duyu Organları',
+      'Burun Dil Deri - Duyu Organları','Kemik Doku',
+      'Kıkırdak ve Kas Doku','Kas Kasılma Mekanizması',
+      'Sindirim Organları','Karaciğer Pankreas Safra Kesesi',
+      'Kimyasal Sindirim','Emilim Sindirim Hastalıkları',
+      'Kalp','Atar Toplar Kılcal Damar Kan Dolaşımı',
+      'Kan Yapısı ve Lenf Dolaşımı','Bağışıklık Sistemi',
+      'Solunum Sistemi - Solunum Organları','Solunum Gazlarının Taşınması',
+      'Böbrek Yapısı - Üriner Sistem','İdrar Oluşumu - Üriner Sistem',
+      'Üriner Sistem Genel Tekrar','Erkek ve Dişi Üreme Sistemi',
+      'Embriyonik Gelişim','Komünite Ekolojisi-1','Komünite Ekolojisi-2',
+      'Popülasyon Ekolojisi','Popülasyon Ekolojisi Genel Tekrar',
+      'Nükleik Asitler, Replikasyon','Protein Sentezi','Biyoteknoloji ve Gen Mühendisliği',
+      'Hücresel Solunum Özet','Glikoliz - Son Ürün Evresi',
+      'Krebs Döngüsü (Sitrik Asit Döngüsü)','ETS ve Anaerobik Solunum',
+      'Fotosentez Özet','Fotosentez Evreleri','Fotosentez Kemosentez',
+      'Bitkisel Dokular','Bitki Organları','Bitkide Taşıma',
+      'Bitkisel Hormonlar','Bitkide Hareket',
+      'Bitkide Üreme ve Gelişme','Canlılar ve Çevre'
+    ]
+  }
+};
+
+const DAILY_QUOTA = { Matematik: 3, Fizik: 4, Kimya: 2, Biyoloji: 2 };
+
+const QUOTES = [
+  '🚀 Her konu seni AYT\'ye bir adım daha yaklaştırır.',
+  '💡 Bugünkü çalışman yarının başarısının temelidir.',
+  '🎯 Küçük adımlar, büyük hedeflere ulaştırır.',
+  '⚡ Düzenli çalışma, yeteneği geçer.',
+  '🌟 Bugün yorulursan, yarın kazanırsın.',
+  '📚 Zorlu konuları bugün çöz, sınav gününde rahat ol.',
+  '🔥 Disiplin, motivasyondan güçlüdür.',
+  '🧠 Her video bir tuğladır, biriktikte duvar olur.',
+];
+
+// ═══════════════════════════════════════════════
+//  STATE & STORAGE
+// ═══════════════════════════════════════════════
+
+function loadProgress() {
+  try { return JSON.parse(localStorage.getItem('ayt_progress') || '{}'); }
+  catch { return {}; }
+}
+
+function saveProgress(p) {
+  localStorage.setItem('ayt_progress', JSON.stringify(p));
+}
+
+function getTopicStatus(p, subject, idx) {
+  return (p[subject] && p[subject][idx]) || { video: false, soru: false };
+}
+
+// ═══════════════════════════════════════════════
+//  LOGIC
+// ═══════════════════════════════════════════════
+
+function generateTodayTasks(p) {
+  const result = {};
+  for (const [sub, data] of Object.entries(SUBJECTS)) {
+    const quota = DAILY_QUOTA[sub];
+    const inProg = [], newItems = [];
+    for (let i = 0; i < data.topics.length; i++) {
+      const s = getTopicStatus(p, sub, i);
+      if (s.video && s.soru) continue;
+      if (s.video && !s.soru) inProg.push({ idx: i, topic: data.topics[i], video: true, soru: false });
+      else if (!s.video) newItems.push({ idx: i, topic: data.topics[i], video: false, soru: false });
+    }
+    const slots = Math.max(0, quota - inProg.length);
+    result[sub] = [...inProg, ...newItems.slice(0, slots)];
+  }
+  return result;
+}
+
+function getSubjectStats(p, sub) {
+  const topics = SUBJECTS[sub].topics;
+  let done = 0, halfDone = 0;
+  for (let i = 0; i < topics.length; i++) {
+    const s = getTopicStatus(p, sub, i);
+    if (s.soru) done++;
+    else if (s.video) halfDone++;
+  }
+  const total = topics.length;
+  const tasksDone = done * 2 + halfDone;
+  const tasksTotal = total * 2;
+  return {
+    done, halfDone, total,
+    tasksDone, tasksTotal,
+    pct: tasksTotal ? Math.round(tasksDone / tasksTotal * 100) : 0
+  };
+}
+
+function getOverallStats(p) {
+  let done = 0, total = 0, tasksDone = 0, tasksTotal = 0;
+  for (const sub of Object.keys(SUBJECTS)) {
+    const s = getSubjectStats(p, sub);
+    done += s.done; total += s.total;
+    tasksDone += s.tasksDone; tasksTotal += s.tasksTotal;
+  }
+  return { done, total, tasksDone, tasksTotal, pct: tasksTotal ? Math.round(tasksDone / tasksTotal * 100) : 0 };
+}
+
+function formatDate() {
+  const d = new Date();
+  const days   = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+  const months = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]}`;
+}
+
+// ═══════════════════════════════════════════════
+//  ACTIONS
+// ═══════════════════════════════════════════════
+
+function toggleTask(sub, idx, type) {
+  const p = loadProgress();
+  if (!p[sub]) p[sub] = {};
+  if (!p[sub][idx]) p[sub][idx] = { video: false, soru: false };
+  const t = p[sub][idx];
+  if (type === 'video') {
+    t.video = !t.video;
+    if (!t.video) t.soru = false;
+  } else if (type === 'soru') {
+    if (!t.video) return;
+    t.soru = !t.soru;
+  }
+  saveProgress(p);
+  render(false);
+}
+
+// ═══════════════════════════════════════════════
+//  RENDER HELPERS
+// ═══════════════════════════════════════════════
+
+const CHECK_SVG = `<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><polyline points="3,8.5 6.5,12 13,4.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+const LOCK_SVG = `<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3.5" y="7.5" width="9" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7.5V5a2.5 2.5 0 0 1 5 0v2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+
+function renderTaskRow(sub, idx, type, done, locked, color) {
+  const cls = [
+    'task-row',
+    done   ? 'is-done'   : '',
+    locked ? 'is-locked' : ''
+  ].filter(Boolean).join(' ');
+
+  const cbHtml = locked
+    ? `<div class="cb-lock">${LOCK_SVG}</div>`
+    : `<div class="cb ${done ? 'cb-on' : ''}" style="--s-color:${color}">${done ? CHECK_SVG : ''}</div>`;
+
+  const icon = type === 'video' ? '▶' : '✎';
+  const label = type === 'video' ? 'Video İzle' : 'Soru Çöz';
+  const action = locked ? '' : `data-sub="${sub}" data-idx="${idx}" data-type="${type}"`;
+
+  return `
+    <div class="${cls}" ${action}>
+      ${cbHtml}
+      <span class="task-ico">${icon}</span>
+      <span class="task-lbl">${label}</span>
+    </div>`;
+}
+
+function renderSubjectCard(sub, p, todayTasks) {
+  const data = SUBJECTS[sub];
+  const stats = getSubjectStats(p, sub);
+  const tasks = todayTasks[sub];
+
+  let bodyHtml;
+  if (tasks.length === 0) {
+    bodyHtml = `<div class="done-msg">✓ Tüm konular tamamlandı!</div>`;
+  } else {
+    bodyHtml = tasks.map(({ idx, topic, video, soru }, i) => {
+      const divider = i > 0 ? '<div class="topic-divider"></div>' : '';
+      return `
+        ${divider}
+        <div class="topic-block">
+          <div class="topic-name">${topic}</div>
+          <div class="tasks-col">
+            ${renderTaskRow(sub, idx, 'video', video, false, data.color)}
+            ${renderTaskRow(sub, idx, 'soru', soru, !video, data.color)}
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  return `
+    <div class="subject-card fade-up">
+      <div class="card-head">
+        <div class="subject-badge" style="background:${data.bg};color:${data.color}">
+          <span>${data.emoji}</span>
+          <span>${sub.toUpperCase()}</span>
+        </div>
+        <span class="card-meta">${stats.done}/${stats.total}</span>
+      </div>
+      ${bodyHtml}
+    </div>`;
+}
+
+function renderProgressRow(sub, stats) {
+  const d = SUBJECTS[sub];
+  const gradients = {
+    Matematik: 'linear-gradient(90deg,#3b82f6,#60a5fa)',
+    Fizik:     'linear-gradient(90deg,#ef4444,#f87171)',
+    Kimya:     'linear-gradient(90deg,#16a34a,#4ade80)',
+    Biyoloji:  'linear-gradient(90deg,#ea580c,#fb923c)'
+  };
+  return `
+    <div class="prog-row">
+      <div class="prog-subj">
+        <span class="prog-emoji">${d.emoji}</span>
+        <span class="prog-name">${sub}</span>
+      </div>
+      <div class="prog-track">
+        <div class="prog-fill" data-width="${stats.pct}%"
+             style="width:0%;background:${gradients[sub]}"></div>
+      </div>
+      <div class="prog-right">
+        <span class="prog-pct">${stats.pct}%</span>
+        <span class="prog-ct">${stats.done}/${stats.total}</span>
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════
+//  MAIN RENDER
+// ═══════════════════════════════════════════════
+
+let firstRender = true;
+
+function render(animate = true) {
+  const p = loadProgress();
+  const todayTasks = generateTodayTasks(p);
+  const overall = getOverallStats(p);
+  const subStats = {};
+  for (const sub of Object.keys(SUBJECTS)) subStats[sub] = getSubjectStats(p, sub);
+
+  const allDone = overall.done === overall.total;
+  const quote = QUOTES[Math.floor(Date.now() / 86400000) % QUOTES.length];
+
+  const cardsHtml = Object.keys(SUBJECTS)
+    .map(sub => renderSubjectCard(sub, p, todayTasks))
+    .join('');
+
+  const progressRowsHtml = Object.keys(SUBJECTS)
+    .map(sub => renderProgressRow(sub, subStats[sub]))
+    .join('');
+
+  const todaySectionHtml = allDone
+    ? `<div class="all-done fade-up">
+         <div class="all-done-icon">🏆</div>
+         <div class="all-done-title">Tüm Müfredat Tamamlandı!</div>
+         <div class="all-done-sub">Harika iş çıkardın. AYT'ye hazırsın! 🎉</div>
+       </div>`
+    : `<div class="cards-grid">${cardsHtml}</div>`;
+
+  document.getElementById('app').innerHTML = `
+    <div class="wrap">
+
+      <div class="header fade-up">
+        <div class="header-left">
+          <div class="logo">AYT</div>
+          <div>
+            <div class="app-title">AYT Takip</div>
+            <div class="app-sub">Kişisel Çalışma Sistemi</div>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="date-tag">${formatDate()}</div>
+          <button class="reset-btn" id="reset-btn">↺ Sıfırla</button>
+        </div>
+      </div>
+
+      <div class="motivation fade-up">${quote}</div>
+
+      <div class="stats-grid fade-up">
+        <div class="stat-box">
+          <div class="stat-val mono">${overall.done}</div>
+          <div class="stat-lbl">Tamamlanan Konu</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val mono">${overall.total - overall.done}</div>
+          <div class="stat-lbl">Kalan Konu</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val accent mono">${overall.pct}%</div>
+          <div class="stat-lbl">Genel Tamamlanma</div>
+        </div>
+      </div>
+
+      <div class="overall-bar-wrap fade-up">
+        <div class="bar-header">
+          <span class="bar-label">Genel İlerleme</span>
+          <span class="bar-pct">${overall.pct}%</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" data-width="${overall.pct}%" style="width:0%"></div>
+        </div>
+        <div class="bar-sub">${overall.tasksDone} / ${overall.tasksTotal} görev tamamlandı</div>
+      </div>
+
+      <div class="section fade-up">
+        <div class="section-head">
+          <div class="section-title">🎯 Bugünkü Görevler</div>
+        </div>
+        ${todaySectionHtml}
+      </div>
+
+      <div class="section fade-up">
+        <div class="section-head">
+          <div class="section-title">📊 Ders İlerlemeleri</div>
+        </div>
+        <div class="prog-card">
+          ${progressRowsHtml}
+        </div>
+      </div>
+
+      <div class="footer">AYT Çalışma Takip Sistemi — İyi çalışmalar! 🚀</div>
+    </div>`;
+
+  // Animate bars with RAF
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      document.querySelectorAll('[data-width]').forEach(el => {
+        el.style.width = el.getAttribute('data-width');
+      });
+    });
+  });
+
+  firstRender = false;
+}
+
+// ═══════════════════════════════════════════════
+//  EVENT DELEGATION
+// ═══════════════════════════════════════════════
+
+document.getElementById('app').addEventListener('click', e => {
+  // Reset button
+  if (e.target.closest('#reset-btn')) {
+    document.getElementById('reset-modal').classList.add('open');
+    return;
+  }
+
+  // Task toggle
+  const row = e.target.closest('.task-row[data-sub]');
+  if (row) {
+    const { sub, idx, type } = row.dataset;
+    if (row.classList.contains('is-locked')) return;
+    toggleTask(sub, parseInt(idx), type);
+  }
+});
+
+document.getElementById('cancel-reset').addEventListener('click', () => {
+  document.getElementById('reset-modal').classList.remove('open');
+});
+
+document.getElementById('confirm-reset').addEventListener('click', () => {
+  localStorage.removeItem('ayt_progress');
+  document.getElementById('reset-modal').classList.remove('open');
+  render(true);
+});
+
+// Close modal on overlay click
+document.getElementById('reset-modal').addEventListener('click', e => {
+  if (e.target === e.currentTarget)
+    e.currentTarget.classList.remove('open');
+});
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+
+render(true);
+</script>
+</body>
+</html>
